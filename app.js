@@ -28,33 +28,77 @@ async function fetchGitHubRepos() {
         highlight: null,
         tags: repo.language ? [repo.language] : [],
         repoUrl: repo.html_url,
-        deployUrl: normalizeUrl(repo.homepage)
+        deployUrl: normalizeUrl(repo.homepage),
+        updatedAt: repo.pushed_at
       }));
   } catch {
     return null;
   }
 }
 
+/**
+ * Combina projetos enriquecidos estaticamente (data/portfolio.json)
+ * com repositórios buscados ao vivo pela API do GitHub.
+ * Garante que qualquer repositório recém-criado apareça imediatamente.
+ */
+function mergeProjects(enrichedProjects, liveProjects) {
+  if (!liveProjects || liveProjects.length === 0) {
+    return enrichedProjects || [];
+  }
+
+  const enrichedMap = new Map();
+  for (const p of enrichedProjects || []) {
+    if (p && p.name) {
+      enrichedMap.set(p.name, p);
+    }
+  }
+
+  // Percorre os projetos da API ao vivo (já ordenados por atualização recente)
+  const merged = liveProjects.map(live => {
+    const enriched = enrichedMap.get(live.name);
+    if (enriched) {
+      // Prioriza resumo e tags de alta qualidade do enriquecimento,
+      // mas preserva URLs e updatedAt atualizados da API
+      return {
+        ...live,
+        summary: enriched.summary || live.summary,
+        highlight: enriched.highlight || live.highlight,
+        tags: (enriched.tags && enriched.tags.length > 0) ? enriched.tags : live.tags,
+        deployUrl: normalizeUrl(enriched.deployUrl) || live.deployUrl
+      };
+    }
+    // Repositório novo que ainda não passou pelo enrich semanal
+    return live;
+  });
+
+  return merged;
+}
+
 async function initPortfolio() {
-  const [curationResult, portfolioResult] = await Promise.allSettled([
+  // Carrega curadoria e portfolio estático de imediato para renderização instantânea
+  const [curationResult, portfolioResult, liveReposResult] = await Promise.allSettled([
     fetchJsonSafe('./data/curation.json'),
-    fetchJsonSafe('./data/portfolio.json')
+    fetchJsonSafe('./data/portfolio.json'),
+    fetchGitHubRepos()
   ]);
 
   const curation = curationResult.status === 'fulfilled' && curationResult.value
     ? curationResult.value
     : { featured: [], overrides: {}, hidden: [] };
 
-  let projects = portfolioResult.status === 'fulfilled' && Array.isArray(portfolioResult.value?.projects)
+  const enrichedProjects = portfolioResult.status === 'fulfilled' && Array.isArray(portfolioResult.value?.projects)
     ? portfolioResult.value.projects
+    : [];
+
+  const liveProjects = liveReposResult.status === 'fulfilled' && Array.isArray(liveReposResult.value)
+    ? liveReposResult.value
     : null;
 
-  if (!projects || projects.length === 0) {
-    projects = await fetchGitHubRepos();
-  }
+  // Mescla o melhor do enriquecimento com a atualização em tempo real
+  const allProjects = mergeProjects(enrichedProjects, liveProjects);
 
   renderFeatured(curation.featured || []);
-  renderMoreProjects(projects, curation);
+  renderMoreProjects(allProjects, curation);
 }
 
 function getInitials(title) {
@@ -157,7 +201,7 @@ function firstSentenceCapped(text, maxLen = 140) {
 function renderMoreProjects(projects, curation) {
   if (!moreList || !moreSummary) return;
 
-  if (!projects) {
+  if (!projects || projects.length === 0) {
     moreSummary.textContent = 'Ver outros projetos';
     moreList.innerHTML = `<li class="more-empty">Não foi possível carregar os demais repositórios agora. Acesse <a href="${escapeHtml(`https://github.com/${USERNAME}`)}" target="_blank" rel="noopener">github.com/${escapeHtml(USERNAME)}</a>.</li>`;
     return;
