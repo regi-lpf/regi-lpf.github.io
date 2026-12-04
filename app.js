@@ -38,44 +38,78 @@ async function fetchGitHubRepos() {
 
 /**
  * Combina projetos enriquecidos estaticamente (data/portfolio.json)
- * com repositórios buscados ao vivo pela API do GitHub.
- * Garante que qualquer repositório recém-criado apareça imediatamente.
+ * com repositórios buscados ao vivo pela API do GitHub e listas de curadoria.
  */
-function mergeProjects(enrichedProjects, liveProjects) {
-  if (!liveProjects || liveProjects.length === 0) {
-    return enrichedProjects || [];
-  }
+function mergeProjects(enrichedProjects, liveProjects, curation, generatedAt) {
+  const skipSet = new Set(curation.skipEnrich || []);
+  const curatedSet = new Set(curation.skipEnrichCurated || []);
+  const hiddenSet = new Set(curation.hidden || []);
+  const overrides = curation.overrides || {};
+
+  const isExcludedFromMerge = name => skipSet.has(name) || hiddenSet.has(name);
 
   const enrichedMap = new Map();
   for (const p of enrichedProjects || []) {
-    if (p && p.name) {
+    if (p && p.name && !isExcludedFromMerge(p.name)) {
       enrichedMap.set(p.name, p);
     }
   }
 
-  // Percorre os projetos da API ao vivo (já ordenados por atualização recente)
-  const merged = liveProjects.map(live => {
-    const enriched = enrichedMap.get(live.name);
-    if (enriched) {
-      // Prioriza resumo e tags de alta qualidade do enriquecimento,
-      // mas preserva URLs e updatedAt atualizados da API
-      return {
-        ...live,
-        summary: enriched.summary || live.summary,
-        highlight: enriched.highlight || live.highlight,
-        tags: (enriched.tags && enriched.tags.length > 0) ? enriched.tags : live.tags,
-        deployUrl: normalizeUrl(enriched.deployUrl) || live.deployUrl
-      };
+  const seen = new Set();
+  const merged = [];
+
+  if (liveProjects && liveProjects.length > 0) {
+    for (const live of liveProjects) {
+      if (!live || !live.name || isExcludedFromMerge(live.name)) continue;
+
+      const enriched = enrichedMap.get(live.name);
+      if (enriched) {
+        seen.add(live.name);
+        merged.push({
+          ...live,
+          summary: enriched.summary || live.summary,
+          highlight: enriched.highlight || live.highlight,
+          tags: (enriched.tags && enriched.tags.length > 0) ? enriched.tags : live.tags,
+          deployUrl: normalizeUrl(enriched.deployUrl) || live.deployUrl,
+          analyzedAt: enriched.analyzedAt || null
+        });
+        continue;
+      }
+
+      if (!curatedSet.has(live.name) && !overrides[live.name]) {
+        const isNewerThanGlobal = !generatedAt || Date.parse(live.updatedAt || 0) > Date.parse(generatedAt);
+        if (!isNewerThanGlobal) continue;
+      }
+
+      seen.add(live.name);
+      merged.push(live);
     }
-    // Repositório novo que ainda não passou pelo enrich semanal
-    return live;
-  });
+  }
+
+  for (const p of enrichedProjects || []) {
+    if (!p || !p.name || seen.has(p.name) || isExcludedFromMerge(p.name)) continue;
+    seen.add(p.name);
+    merged.push(p);
+  }
+
+  for (const [key, ov] of Object.entries(overrides)) {
+    if (seen.has(key) || isExcludedFromMerge(key)) continue;
+    seen.add(key);
+    merged.push({
+      name: key,
+      summary: ov.summary || 'Repositório público no GitHub.',
+      highlight: null,
+      tags: ov.tags || [],
+      repoUrl: normalizeUrl(ov.repoUrl) || `https://github.com/${USERNAME}/${key}`,
+      deployUrl: normalizeUrl(ov.deployUrl),
+      updatedAt: null
+    });
+  }
 
   return merged;
 }
 
 async function initPortfolio() {
-  // Carrega curadoria e portfolio estático de imediato para renderização instantânea
   const [curationResult, portfolioResult, liveReposResult] = await Promise.allSettled([
     fetchJsonSafe('./data/curation.json'),
     fetchJsonSafe('./data/portfolio.json'),
@@ -84,18 +118,17 @@ async function initPortfolio() {
 
   const curation = curationResult.status === 'fulfilled' && curationResult.value
     ? curationResult.value
-    : { featured: [], overrides: {}, hidden: [] };
+    : { featured: [], overrides: {}, hidden: [], skipEnrich: [], skipEnrichCurated: [] };
 
-  const enrichedProjects = portfolioResult.status === 'fulfilled' && Array.isArray(portfolioResult.value?.projects)
-    ? portfolioResult.value.projects
-    : [];
+  const portfolioData = portfolioResult.status === 'fulfilled' ? portfolioResult.value : null;
+  const enrichedProjects = Array.isArray(portfolioData?.projects) ? portfolioData.projects : [];
+  const generatedAt = portfolioData?.generatedAt || null;
 
   const liveProjects = liveReposResult.status === 'fulfilled' && Array.isArray(liveReposResult.value)
     ? liveReposResult.value
     : null;
 
-  // Mescla o melhor do enriquecimento com a atualização em tempo real
-  const allProjects = mergeProjects(enrichedProjects, liveProjects);
+  const allProjects = mergeProjects(enrichedProjects, liveProjects, curation, generatedAt);
 
   renderFeatured(curation.featured || []);
   renderMoreProjects(allProjects, curation);
@@ -213,7 +246,9 @@ function renderMoreProjects(projects, curation) {
     for (const rel of feat.related || []) excluded.add(rel);
   }
   for (const h of curation.hidden || []) excluded.add(h);
+  for (const s of curation.skipEnrich || []) excluded.add(s);
 
+  const curatedSet = new Set(curation.skipEnrichCurated || []);
   const overrides = curation.overrides || {};
   const overrideOrder = Object.keys(overrides);
 
@@ -221,17 +256,33 @@ function renderMoreProjects(projects, curation) {
     .filter(p => p && p.name && !excluded.has(p.name))
     .map(p => {
       const ov = overrides[p.name];
-      if (ov) {
+      const isCurated = curatedSet.has(p.name);
+
+      if (isCurated && ov) {
         return {
           repoName: p.name,
           title: ov.title || p.name,
           summary: ov.summary || firstSentenceCapped(p.summary),
           tags: (ov.tags || []).slice(0, 3),
-          repoUrl: normalizeUrl(p.repoUrl),
-          deployUrl: normalizeUrl(p.deployUrl),
+          repoUrl: normalizeUrl(ov.repoUrl || p.repoUrl),
+          deployUrl: normalizeUrl(ov.deployUrl || p.deployUrl),
           deployLabel: ov.deployLabel || 'Demo ↗'
         };
       }
+
+      if (ov) {
+        const useFreshEnrich = Boolean(p.analyzedAt);
+        return {
+          repoName: p.name,
+          title: ov.title || p.name,
+          summary: useFreshEnrich ? firstSentenceCapped(p.summary) : (ov.summary || firstSentenceCapped(p.summary)),
+          tags: (useFreshEnrich ? (p.tags || ov.tags || []) : (ov.tags || p.tags || [])).slice(0, 3),
+          repoUrl: normalizeUrl(ov.repoUrl || p.repoUrl),
+          deployUrl: normalizeUrl(ov.deployUrl || p.deployUrl),
+          deployLabel: ov.deployLabel || 'Demo ↗'
+        };
+      }
+
       return {
         repoName: p.name,
         title: p.name,

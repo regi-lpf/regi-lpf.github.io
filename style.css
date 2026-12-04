@@ -651,6 +651,22 @@ a {
 }
 
 /* Responsividade */
+@media (min-width: 721px) {
+  .featured-grid > .card:first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+  }
+
+  .featured-grid > .card:first-child:nth-last-child(odd) .card-thumb-link {
+    border-bottom: none;
+    border-right: 1px solid var(--border);
+    aspect-ratio: auto;
+    height: 100%;
+    min-height: 240px;
+  }
+}
+
 @media (max-width: 720px) {
   .hero {
     padding-block: 2.75rem 2.5rem;
