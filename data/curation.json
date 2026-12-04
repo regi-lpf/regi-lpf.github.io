@@ -2,103 +2,260 @@
   "featured": [
     {
       "repo": "lemeept",
-      "title": "Painel ProfEPT (lemeept)",
-      "summary": "Pipeline em Python que extrai, estrutura e analisa as defesas do ProfEPT/IFC com LLMs locais e publica um painel bibliométrico interativo.",
-      "highlight": "Pipeline neuro-simbólico em 4 etapas (ingest → extract → llm → compile), 6 provedores de LLM intercambiáveis e validação estrita com Pydantic v2.",
-      "tags": ["Python", "LLMs", "Pydantic", "Engenharia de Dados"],
+      "title": "Painel ProfEPT & lemeept-extractor",
+      "summary": "Portal analítico e pacote bibliométrico universal em Python (pip/uvx) para extração, estruturação e visualização das defesas do programa ProfEPT/IFC.",
+      "highlight": "Arquitetura desacoplada em 4 etapas (ingest → extract → llm → compile) com 6 provedores de LLM, validação Pydantic v2 e geração de painel para WordPress/Elementor.",
+      "tags": [
+        "Python",
+        "LLMs",
+        "Pydantic v2",
+        "Engenharia de Dados"
+      ],
       "image": "img/projects/lemeept.jpg",
       "links": [
-        { "label": "Código", "url": "https://github.com/regi-lpf/lemeept" },
-        { "label": "Demo ↗", "url": "https://regi-lpf.github.io/lemeept/", "primary": true }
+        {
+          "label": "Código",
+          "url": "https://github.com/regi-lpf/lemeept"
+        },
+        {
+          "label": "Demo ↗",
+          "url": "https://regi-lpf.github.io/lemeept/",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "repo": "job-form-autofill-assistant",
+      "title": "Job Form Autofill Assistant",
+      "summary": "Extensão de navegador open-source, local-first e BYOK (Manifest V3 para Firefox e Chromium) para auxiliar no preenchimento de candidaturas em LinkedIn, Gupy, Greenhouse, Lever e Workday.",
+      "highlight": "Importação local de CV.pdf via pdfjs-dist, preenchimento determinístico por Regex (0 tokens) e assistente sob demanda em Shadow DOM com streaming SSE (Ollama, llama.cpp e OpenRouter).",
+      "tags": [
+        "JavaScript",
+        "WebExtensions MV3",
+        "LLMs Locais",
+        "Shadow DOM"
+      ],
+      "image": "",
+      "links": [
+        {
+          "label": "Código",
+          "url": "https://github.com/regi-lpf/job-form-autofill-assistant"
+        },
+        {
+          "label": "Firefox Add-on ↗",
+          "url": "https://addons.mozilla.org/en-US/firefox/addon/job-form-autofill-assistant/",
+          "primary": true
+        }
       ]
     },
     {
       "repo": "compedu",
       "title": "CompEdu",
-      "summary": "Plataforma web desacoplada para equipes escolares gerenciarem comunicados internos e registros pedagógicos.",
-      "highlight": "Controle de acesso RBAC em dois eixos (níveis 1–5 × papel, turma e ano letivo), Google OAuth2 + JWT e testes com Pytest.",
-      "tags": ["FastAPI", "PostgreSQL", "SQLAlchemy", "OAuth2 / JWT"],
+      "summary": "Aplicação web desacoplada para equipes escolares gerirem mural de comunicados internos, registros pedagógicos, turmas, matrículas e trilha de auditoria.",
+      "highlight": "Controle de acesso RBAC em dois eixos (níveis 1–5 × papel, ano letivo, turma e vínculo), importação em lote (CSV/XLS/XLSX), Google OAuth + JWT e testes com Pytest.",
+      "tags": [
+        "FastAPI",
+        "PostgreSQL",
+        "SQLAlchemy 2.0",
+        "OAuth2 / RBAC"
+      ],
       "image": "img/projects/compedu.jpg",
       "links": [
-        { "label": "Código", "url": "https://github.com/regi-lpf/compedu" },
-        { "label": "Demo ↗", "url": "https://compedu.vercel.app/", "primary": true }
+        {
+          "label": "Código",
+          "url": "https://github.com/regi-lpf/compedu"
+        },
+        {
+          "label": "Demo ↗",
+          "url": "https://compedu.vercel.app/",
+          "primary": true
+        }
+      ]
+    },
+    {
+      "repo": "playlist-migrator",
+      "related": [
+        "playlist-migrator-frontend",
+        "playlist-migrator-backend",
+        "s2y-spotify"
+      ],
+      "title": "S2Y: Spotify → YouTube",
+      "summary": "Ecossistema full-stack que clona playlists públicas do Spotify para contas do YouTube sem exigir credenciais da API do Spotify nem consumir cota de busca do YouTube.",
+      "highlight": "Arquitetura distribuída com UI estática, API Express + worker BullMQ (PostgreSQL, Redis e criptografia AES-256-GCM no OAuth) e dois scrapers SSR zero-dependências publicados no npm.",
+      "tags": [
+        "Node.js",
+        "BullMQ & Redis",
+        "PostgreSQL",
+        "OAuth 2.0"
+      ],
+      "image": "img/projects/s2y.jpg",
+      "links": [
+        {
+          "label": "Arquitetura",
+          "url": "https://github.com/regi-lpf/playlist-migrator"
+        },
+        {
+          "label": "npm (Spotify)",
+          "url": "https://www.npmjs.com/package/@regi_lpf/s2y-spotify"
+        },
+        {
+          "label": "npm (YouTube)",
+          "url": "https://www.npmjs.com/package/@regi_lpf/s2y-query"
+        },
+        {
+          "label": "Demo ↗",
+          "url": "https://regi-lpf-s2y.vercel.app",
+          "primary": true
+        }
       ]
     },
     {
       "repo": "mapkeep",
       "title": "MapKeep",
-      "summary": "Diário de viagens com mapa interativo do Brasil para marcar estados visitados e guardar memórias, fotos e datas.",
-      "highlight": "Contador de exploração e linha do tempo cronológica, integrado ao Supabase (PostgreSQL) com deploy automatizado via GitHub Actions.",
-      "tags": ["JavaScript", "Vite", "Supabase", "GitHub Actions"],
+      "summary": "Aplicação web de design neo-brutalista para registrar e reviver viagens pelos estados do Brasil, com contador de exploração e linha do tempo de memórias e fotos.",
+      "highlight": "Frontend em ES Modules e Vite integrado ao Supabase (Google OAuth2, PostgreSQL com Row Level Security e Storage) e deploy automatizado via GitHub Actions.",
+      "tags": [
+        "JavaScript",
+        "Vite",
+        "Supabase (RLS)",
+        "GitHub Actions"
+      ],
       "image": "img/projects/mapkeep.jpg",
       "links": [
-        { "label": "Código", "url": "https://github.com/regi-lpf/mapkeep" },
-        { "label": "Demo ↗", "url": "https://regi-lpf.github.io/mapkeep/main.html", "primary": true }
+        {
+          "label": "Código",
+          "url": "https://github.com/regi-lpf/mapkeep"
+        },
+        {
+          "label": "Demo ↗",
+          "url": "https://regi-lpf.github.io/mapkeep/main.html",
+          "primary": true
+        }
       ]
     },
     {
-      "repo": "playlist-migrator-frontend",
-      "related": ["playlist-migrator-backend", "s2y-query"],
-      "title": "S2Y: Spotify → YouTube",
-      "summary": "Aplicação web para migrar playlists públicas do Spotify diretamente para contas do YouTube.",
-      "highlight": "Frontend + API Node.js com Google OAuth 2.0 e pacote npm próprio (s2y-query) para contornar limites de cota da YouTube Data API.",
-      "tags": ["JavaScript", "Node.js", "OAuth 2.0", "npm"],
-      "image": "img/projects/s2y.jpg",
+      "repo": "past-fears",
+      "title": "Past Fears",
+      "summary": "Jogo 2D top-down de ação em arena (roguelike-lite / RPG-lite) desenvolvido em GameMaker Studio 2 (GML) sobre superar medos da infância.",
+      "highlight": "3 capítulos com 9 salas independentes, chefes, sistema de vida com meios corações, HUD persistente e menus dedicados.",
+      "tags": [
+        "GameMaker (GML)",
+        "Roguelike",
+        "Game Design"
+      ],
+      "image": "",
       "links": [
-        { "label": "Frontend", "url": "https://github.com/regi-lpf/playlist-migrator-frontend" },
-        { "label": "Backend", "url": "https://github.com/regi-lpf/playlist-migrator-backend" },
-        { "label": "npm", "url": "https://www.npmjs.com/package/@regi_lpf/s2y-query" },
-        { "label": "Demo ↗", "url": "https://regilpf-s2y.vercel.app", "primary": true }
+        {
+          "label": "Código",
+          "url": "https://github.com/regi-lpf/past-fears"
+        },
+        {
+          "label": "Jogar ↗",
+          "url": "https://gx.games/games/py4izv/past-fears/",
+          "primary": true
+        }
       ]
     }
   ],
   "overrides": {
+    "s2y-query": {
+      "title": "@regi_lpf/s2y-query",
+      "summary": "Pacote npm zero-dependências em Node.js que extrai IDs e durações de vídeos do YouTube (ytInitialData) sem chave de API, reduzindo em 3x o consumo diário de cota.",
+      "tags": [
+        "Node.js",
+        "npm",
+        "Web Scraping"
+      ],
+      "repoUrl": "https://github.com/regi-lpf/s2y-query",
+      "deployUrl": "https://www.npmjs.com/package/@regi_lpf/s2y-query",
+      "deployLabel": "npm ↗"
+    },
     "references-parser": {
       "title": "Extrator de referências bibliográficas",
       "summary": "Converte referências em JSON e gera uma vitrine estática para WordPress, sem backend.",
-      "tags": ["Python", "Pydantic", "Playwright"]
+      "tags": [
+        "Python",
+        "Pydantic",
+        "Playwright"
+      ]
     },
     "maoversary-bot": {
       "title": "Maoversary Bot",
       "summary": "Bot em Python que publica uma citação diária no X com um card PNG gerado, agendado via GitHub Actions.",
-      "tags": ["Python", "X API", "GitHub Actions"]
-    },
-    "past-fears": {
-      "title": "Past Fears",
-      "summary": "Jogo roguelike em GameMaker sobre superar medos da infância, feito no curso técnico.",
-      "tags": ["GameMaker", "Game Design"],
-      "deployLabel": "Jogar ↗"
+      "tags": [
+        "Python",
+        "X API",
+        "GitHub Actions"
+      ]
     },
     "maoversary": {
       "title": "Maoversary",
       "summary": "Site estático que mostra a citação correspondente a uma data escolhida.",
-      "tags": ["HTML", "JavaScript"]
+      "tags": [
+        "HTML",
+        "JavaScript"
+      ]
     },
     "simple-django-project": {
       "title": "CRUD com Django",
       "summary": "Projeto da disciplina de Desenvolvimento Web.",
-      "tags": ["Python", "Django"]
+      "tags": [
+        "Python",
+        "Django"
+      ]
     },
     "calculadora-epic": {
       "title": "Calculadora",
       "summary": "Primeiro projeto de estudo em JavaScript.",
-      "tags": ["JavaScript"]
+      "tags": [
+        "JavaScript"
+      ]
     },
     "Prog1Final": {
       "title": "Sistema de vendas (Programação I)",
       "summary": "CRUD em Python com MVC e MySQL para gerenciar vendas de bolos de pote.",
-      "tags": ["Python", "MySQL", "MVC"]
+      "tags": [
+        "Python",
+        "MySQL",
+        "MVC"
+      ]
     },
     "aulasprog2024": {
       "title": "Programação II (2024)",
       "summary": "Exercícios e projetos da disciplina.",
-      "tags": ["Python"]
+      "tags": [
+        "Python"
+      ]
     },
     "cd-shop": {
       "title": "CD Shop",
       "summary": "Atividade em Java/Spring do curso +devs2blu.",
-      "tags": ["Java", "Spring"]
+      "tags": [
+        "Java",
+        "Spring"
+      ]
     }
   },
-  "hidden": []
+  "hidden": [],
+  "skipEnrich": [
+    "mapkeep-backend",
+    "ravins-site",
+    "csharp",
+    "CSharpProway",
+    "LAA",
+    "LAA-2",
+    "proway",
+    "playlist-migrator-frontend",
+    "playlist-migrator-backend",
+    "s2y-spotify"
+  ],
+  "skipEnrichCurated": [
+    "lemeept",
+    "compedu",
+    "mapkeep",
+    "playlist-migrator",
+    "job-form-autofill-assistant",
+    "s2y-query",
+    "past-fears"
+  ]
 }
